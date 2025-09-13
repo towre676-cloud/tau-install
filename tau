@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+usage(){ echo "usage: tau verify <receipt.json> <head> <root>"; }
+cmd="${1:-}"; shift || true
+case "${cmd:-}" in
+  verify)
+    [ $# -ge 3 ] || { usage; exit 2; }
+    RECEIPT="$1"; HEAD="$2"; ROOT="$3"; shift 3 || true
+    VERIFY_URL="${TAU_VERIFY_URL:-https://raw.githubusercontent.com/towre676-cloud/tau-crystal-action/main/verify/verify-receipt.sh}"
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    if command -v curl >/dev/null 2>&1; then curl -fsSL "$VERIFY_URL" -o "$tmp/verify.sh"; else wget -qO "$tmp/verify.sh" "$VERIFY_URL"; fi
+    chmod +x "$tmp/verify.sh"
+    bash "$tmp/verify.sh" "$RECEIPT" "$HEAD" "$ROOT" "$@"
+    ;;
+  *) usage; exit 2 ;;
+esac
